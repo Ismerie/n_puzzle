@@ -1,0 +1,21 @@
+# --- Rust / Cargo ---
+# Dossier de compilation de Cargo (binaires, fichiers intermédiaires)
+target/
+
+# --- Exécutable final produit par le Makefile ---
+/n-puzzle
+
+# --- Python ---
+__pycache__/
+
+# --- macOS ---
+.DS_Store
+
+# --- Éditeurs ---
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+test.txt
