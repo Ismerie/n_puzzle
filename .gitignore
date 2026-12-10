@@ -2,9 +2,6 @@
 # Dossier de compilation de Cargo (binaires, fichiers intermédiaires)
 target/
 
-# --- Exécutable final produit par le Makefile ---
-/n-puzzle
-
 # --- Python ---
 __pycache__/
 
@@ -18,4 +15,4 @@ __pycache__/
 *.swo
 *~
 
-test.txt
+*.txt

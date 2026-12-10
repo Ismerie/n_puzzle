@@ -94,4 +94,3 @@ if __name__ == "__main__":
     print("%d" % s)
     for y in range(s):
         print(" ".join(str(puzzle[x + y * s]).rjust(w) for x in range(s)))
-
