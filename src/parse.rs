@@ -1,29 +1,6 @@
-#[derive(Debug)]
-enum InputSource {
-    GridSize(usize),
-    FilePath(String),
-}
+use crate::types::config::{InputSource, Mode, Heuristic, Config};
 
-#[derive(Debug)]
-enum Mode {
-    AStar,
-    UniformCost,
-    GreedySearches
-}
-
-#[derive(Debug)]
-enum Heuristic {
-    Manhattan,
-}
-
-#[derive(Debug)]
-pub struct Config {
-    source: InputSource,
-    mode: Mode,
-    heuristic: Heuristic,
-}
-
-pub fn parse_args(args: &[String]) -> Result<Config, String> {
+pub fn parse_args(args: Vec<String>) -> Result<Config, String> {
     if args.len() != 4 {
         return Err(format!(
             "Usage: {} <taille_ou_fichier.map> <astar|uniformcost|greedysearches> <manhattan>",
