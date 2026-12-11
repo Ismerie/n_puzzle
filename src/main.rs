@@ -1,15 +1,18 @@
+mod parse;
+
 use std::env;
+use parse::parse_args;
 
 fn main() {
     let args: Vec<String> = env::args().collect();
 
-    if args.len() != 2 {
-        eprintln!("Usage: {} <fichier>", args[0]);
-        std::process::exit(1);
-    }
+    let config = match parse_args(&args) {
+        Ok(cfg) => cfg,
+        Err(msg) => {
+            eprintln!("{}", msg);
+            std::process::exit(1);
+        }
+    };
 
-    let filename = &args[1];
-    println!("Fichier : {}", filename);
-
-    println!("Hello, world!");
+    println!("Config chargée : {:?}", config);
 }
