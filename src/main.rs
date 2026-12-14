@@ -1,6 +1,12 @@
 mod types;
 mod parse;
 mod map;
+// Parsing de la map (fichier .map). `allow(dead_code)` évite les warnings
+// « jamais utilisé » tant que ce n'est pas encore branché dans main : à retirer ensuite.
+#[allow(dead_code)]
+mod parse_map;
+#[allow(dead_code)]
+mod puzzle;
 
 use std::env;
 use types::config::InputSource;
