@@ -6,11 +6,11 @@ pub fn generate_map(size: usize) -> Result<String, String> {
         .arg("npuzzle-gen.py")
         .arg(size.to_string())
         .output()
-        .map_err(|err| format!("Impossible d'executer python3 npuzzle-gen.py : {}", err))?;
+        .map_err(|err| format!("Impossible d'exécuter python3 npuzzle-gen.py : {}", err))?;
 
     if !output.status.success() {
         return Err(format!(
-            "npuzzle-gen.py a echoue (code {:?}) : {}",
+            "npuzzle-gen.py a echoué (code {:?}) : {}",
             output.status.code(),
             String::from_utf8_lossy(&output.stderr).trim()
         ));

@@ -1,10 +1,23 @@
 use crate::types::config::{InputSource, Mode, Heuristic, Config};
 
 pub fn parse_args(args: Vec<String>) -> Result<Config, String> {
-    if args.len() != 4 {
+    if args.len() != 3 && args.len() != 4 {
+        let modes = format!(
+            "{}|{}|{}",
+            Mode::ASTAR,
+            Mode::UNIFORMCOST,
+            Mode::GREEDYSEARCHES
+        );
+        let heuristics = format!(
+            "{}|{}|{}",
+            Heuristic::MANHATTAN,
+            Heuristic::EUCLIDEAN,
+            Heuristic::TILES
+        );
+    
         return Err(format!(
-            "Usage: {} <taille_ou_fichier.map> <astar|uniformcost|greedysearches> <manhattan>",
-            args[0]
+            "Usage: {} <taille_ou_fichier.map> <{}> <{}>",
+            args[0], modes, heuristics
         ));
     }
 
@@ -33,21 +46,50 @@ pub fn parse_args(args: Vec<String>) -> Result<Config, String> {
         "greedysearches" => Mode::GreedySearches,
         other => {
             return Err(format!(
-                "Mode invalide : '{}' (attendu 'astar', 'uniformcost' ou 'greedysearches')",
-                other
+                "Mode invalide : '{}' (attendu '{}', '{}' ou '{}')",
+                other,
+                Mode::ASTAR,
+                Mode::UNIFORMCOST,
+                Mode::GREEDYSEARCHES
             ));
         }
     };
 
-    let heuristic = match args[3].trim() {
-        "manhattan" => Heuristic::Manhattan,
-        other => {
+    let heuristic = if args.len() == 4 {
+        let h = match args[3].trim() {
+            "manhattan" => Heuristic::Manhattan,
+            "euclidean" => Heuristic::Euclidean,
+            "tiles" => Heuristic::Tiles,
+            other => {
+                return Err(format!(
+                    "Heuristique invalide : '{}' (attendu '{}', '{}' ou '{}')",
+                    other,
+                    Heuristic::MANHATTAN,
+                    Heuristic::EUCLIDEAN,
+                    Heuristic::TILES
+                ));
+            }
+        };
+        Some(h)
+    } else {
+        None
+    };
+
+    match (&mode, &heuristic) {
+        (Mode::UniformCost, Some(_)) => {
+            return Err("Le mode 'uniformcost' n'accepte pas d'heuristique".to_string());
+        }
+        (Mode::AStar | Mode::GreedySearches, None) => {
             return Err(format!(
-                "Heuristique invalide : '{}' (seul 'manhattan' est accepté pour l'instant)",
-                other
+                "Le mode '{}' requiert une heuristique (attendu '{}', '{}' ou '{}')",
+                args[2].trim(),
+                Heuristic::MANHATTAN,
+                Heuristic::EUCLIDEAN,
+                Heuristic::TILES
             ));
         }
-    };
+        _ => {}
+    }
 
     Ok(Config {
         source,
