@@ -1,17 +1,13 @@
 mod types;
 mod parse;
 mod map;
-// Parsing de la map (fichier .map). `allow(dead_code)` évite les warnings
-// « jamais utilisé » tant que ce n'est pas encore branché dans main : à retirer ensuite.
-#[allow(dead_code)]
-mod parse_map;
-#[allow(dead_code)]
 mod puzzle;
 
 use std::env;
 use types::config::InputSource;
-use parse::parse_args;
+use parse::args::parse_args;
 use map::{generate_map, read_map};
+use parse::map::parse_map;
 
 fn main() {
     let args: Vec<String> = env::args().collect();
@@ -24,7 +20,8 @@ fn main() {
         }
     };
 
-    let map = match config.source {
+    // 1. On récupère le texte de la map (générée ou lue depuis un fichier).
+    let map_text = match config.source {
         InputSource::GridSize(size) => {
             match generate_map(size) {
                 Ok(map) => map,
@@ -45,5 +42,16 @@ fn main() {
         }
     };
 
-    println!("{}", map);
+    // 2. On transforme ce texte en `Puzzle` validé (taille, valeurs, doublons...).
+    //    Même traitement dans les deux cas : la map générée passe aussi par la validation.
+    let puzzle = match parse_map(&map_text) {
+        Ok(puzzle) => puzzle,
+        Err(msg) => {
+            eprintln!("{}", msg);
+            std::process::exit(1);
+        }
+    };
+
+    println!("{}", puzzle);
+    println!("{:?}", puzzle);
 }
