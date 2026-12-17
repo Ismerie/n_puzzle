@@ -4,6 +4,7 @@ mod map;
 mod puzzle;
 mod goal;
 mod solvability;
+mod solver;
 
 use std::env;
 use types::config::InputSource;
@@ -12,6 +13,7 @@ use map::{generate_map, read_map};
 use parse::map::parse_map;
 use goal::goal;
 use solvability::is_solvable;
+use solver::solve;
 
 fn main() {
     let args: Vec<String> = env::args().collect();
@@ -73,6 +75,23 @@ fn main() {
     println!("{}", puzzle);
     println!("{:?}", puzzle);
     println!("{}", map_text);
+
+    // 4. On cherche la solution (A*, greedy ou uniform-cost selon le mode).
+    match solve(&puzzle, &goal_tiles, &config.mode, config.heuristic.as_ref()) {
+        Some(solution) => {
+            println!("Nombre de coups : {}", solution.moves);
+            println!("Complexité en temps : {}", solution.time_complexity);
+            println!("Complexité en taille : {}", solution.size_complexity);
+            println!("Séquence des états :");
+            for state in &solution.path {
+                println!("{}", state);
+            }
+        }
+        None => {
+            eprintln!("Aucune solution trouvée.");
+            std::process::exit(1);
+        }
+    }
 
     for size in 3..6 {
         match goal(size) {

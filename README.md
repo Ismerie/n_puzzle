@@ -17,20 +17,23 @@ puis devra trouver la suite de coups qui mène à l'**état final en spirale** :
 
 ## Compilation
 
-Le projet utilise Cargo (le crate s'appelle `src`, le binaire produit est donc `target/debug/src`).
+Le projet se compile avec le `Makefile` (qui appelle Cargo en mode optimisé) :
 
 ```sh
-cargo build            # compile en mode debug
-cargo build --release  # compile en mode optimisé (target/release/src)
-cargo test             # lance les tests unitaires
+make         # compile et copie l'exécutable à la racine : ./n-puzzle
+make clean   # supprime le dossier target/ (fichiers de compilation)
+make fclean  # clean + supprime ./n-puzzle
+make re      # fclean puis make
+cargo test   # lance les tests unitaires
 ```
 
-> Le sujet demande un `Makefile` : il n'est pas encore écrit.
+`make` ne recompile que si un fichier `.rs` de `src/` ou `Cargo.toml` a changé.
+(Le crate s'appelle `src`, Cargo produit donc `target/release/src`, que le Makefile copie en `n-puzzle`.)
 
 ## Usage
 
 ```sh
-./target/debug/src <taille|fichier.map> <mode> [heuristique]
+./n-puzzle <taille|fichier.map> <mode> [heuristique]
 ```
 
 | Argument | Valeurs possibles | Détail |
@@ -42,9 +45,9 @@ cargo test             # lance les tests unitaires
 Exemples :
 
 ```sh
-./target/debug/src maps/valid/solvable_3x3.map astar manhattan
-./target/debug/src 4 greedysearches tiles
-./target/debug/src maps/valid/solvable_4x4.map uniformcost
+./n-puzzle maps/valid/solvable_3x3.map astar manhattan
+./n-puzzle 4 greedysearches tiles
+./n-puzzle maps/valid/solvable_4x4.map uniformcost
 ```
 
 En cas d'erreur (arguments, fichier, map invalide, taquin insoluble), un message est affiché
@@ -80,7 +83,7 @@ Le dossier [`maps/`](maps/README.md) contient :
 Tout tester d'un coup :
 
 ```sh
-cargo build -q; for f in maps/valid/* maps/error/*; do echo "== $f"; ./target/debug/src "$f" astar manhattan 2>&1 | head -1; done
+cargo build -q; for f in maps/valid/* maps/error/*; do echo "== $f"; ./n-puzzle "$f" astar manhattan 2>&1 | head -1; done
 ```
 
 ## Organisation du code
@@ -113,4 +116,4 @@ Fait :
 - [ ] heuristiques : Manhattan, Euclidienne, tuiles mal placées
 - [ ] algorithme A\* (puis bonus : uniform-cost et greedy search)
 - [ ] affichage du résultat : complexité en temps et en mémoire, nombre de coups, suite des états
-- [ ] `Makefile`
+- [x] `Makefile`
