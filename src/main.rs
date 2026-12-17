@@ -4,6 +4,7 @@ mod map;
 mod puzzle;
 mod goal;
 mod solvability;
+mod solver;
 
 use std::env;
 use types::config::InputSource;
