@@ -1,7 +1,7 @@
 use std::fs;
 use std::process::Command;
 
-pub fn generate_map(size: usize) -> Result<String, String> {
+pub fn generate_map(size: u16) -> Result<String, String> {
     let output = Command::new("python3")
         .arg("npuzzle-gen.py")
         .arg(size.to_string())
