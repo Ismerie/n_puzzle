@@ -74,6 +74,11 @@ fn main() {
     println!("{:?}", puzzle);
     println!("{}", map_text);
 
+    // TEMP : afficher les voisins
+    for (i, v) in puzzle.neighbors().iter().enumerate() {
+        println!("Voisin {} (blank = {}) :\n{}", i + 1, v.blank, v);
+    }
+
     for size in 3..6 {
         match goal(size) {
             Ok(grid) => {
