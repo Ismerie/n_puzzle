@@ -1,6 +1,8 @@
 # --- Rust / Cargo ---
 # Dossier de compilation de Cargo (binaires, fichiers intermédiaires)
 target/
+# Exécutable copié à la racine par le Makefile
+n-puzzle
 
 # --- Python ---
 __pycache__/
