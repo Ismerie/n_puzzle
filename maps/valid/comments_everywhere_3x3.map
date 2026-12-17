@@ -1,0 +1,10 @@
+# commentaire en debut de fichier
+
+   # commentaire indente
+3 # la taille
+1 2 3 # fin de rangee
+
+# ligne vide et commentaire au milieu
+8 0 4
+7 6 5#colle
+# commentaire final

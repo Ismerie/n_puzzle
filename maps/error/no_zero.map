@@ -1,0 +1,5 @@
+# ERREUR attendue : pas de case vide (le 0 est remplace par un 1 en double)
+3
+1 2 3
+8 1 4
+7 6 5
