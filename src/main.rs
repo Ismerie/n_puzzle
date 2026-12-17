@@ -2,12 +2,14 @@ mod types;
 mod parse;
 mod map;
 mod puzzle;
+mod goal;
 
 use std::env;
 use types::config::InputSource;
 use parse::args::parse_args;
 use map::{generate_map, read_map};
 use parse::map::parse_map;
+use goal::goal;
 
 fn main() {
     let args: Vec<String> = env::args().collect();
@@ -54,4 +56,20 @@ fn main() {
 
     println!("{}", puzzle);
     println!("{:?}", puzzle);
+    println!("{}", map_text);
+
+    for size in 3..6 {
+        match goal(size) {
+            Ok(grid) => {
+                let n = size as usize;
+                for row in 0..n {
+                    for col in 0..n {
+                        print!("{:3} ", grid[row * n + col]);
+                    }
+                    println!();
+                }
+            }
+            Err(e) => eprintln!("Erreur : {}", e),
+        }
+    }
 }

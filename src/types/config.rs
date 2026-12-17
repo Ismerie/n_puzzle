@@ -1,5 +1,5 @@
 pub enum InputSource {
-    GridSize(usize),
+    GridSize(u16),
     FilePath(String),
 }
 

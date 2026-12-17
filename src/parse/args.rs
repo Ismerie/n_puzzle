@@ -22,13 +22,13 @@ pub fn parse_args(args: Vec<String>) -> Result<Config, String> {
     }
 
     let source = if let Ok(size) = args[1].parse::<usize>() {
-        if size < 3 {
+        if size < 3 || size > 255 {
             return Err(format!(
-                "Taille de grille invalide : {} (attendu un entier >= 3)",
+                "Taille de grille invalide : {} (attendu un entier >= 3 et <= 255)",
                 size
             ));
         }
-        InputSource::GridSize(size)
+        InputSource::GridSize(size.try_into().unwrap())
     } else {
         let path = args[1].trim();
         if !path.ends_with(".map") {
