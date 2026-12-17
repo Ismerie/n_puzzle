@@ -3,6 +3,7 @@ mod parse;
 mod map;
 mod puzzle;
 mod goal;
+mod solvability;
 
 use std::env;
 use types::config::InputSource;
@@ -10,6 +11,7 @@ use parse::args::parse_args;
 use map::{generate_map, read_map};
 use parse::map::parse_map;
 use goal::goal;
+use solvability::is_solvable;
 
 fn main() {
     let args: Vec<String> = env::args().collect();
@@ -53,6 +55,20 @@ fn main() {
             std::process::exit(1);
         }
     };
+
+    // 3. On construit le but (spirale) et on vérifie qu'il est atteignable.
+    let goal_tiles = match goal(puzzle.size as u16) {
+        Ok(tiles) => tiles,
+        Err(msg) => {
+            eprintln!("{}", msg);
+            std::process::exit(1);
+        }
+    };
+    if !is_solvable(&puzzle, &goal_tiles) {
+        eprintln!("Ce taquin est insoluble : impossible d'atteindre l'état final en spirale.");
+        std::process::exit(1);
+    }
+    println!("Ce taquin est soluble.");
 
     println!("{}", puzzle);
     println!("{:?}", puzzle);
