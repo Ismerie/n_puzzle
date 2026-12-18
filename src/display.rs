@@ -3,7 +3,7 @@ use std::process::Command;
 
 use crate::puzzle::Puzzle;
 use crate::solver::{score, NeighborStatus, Step};
-use crate::types::config::{Heuristic, Mode};
+use crate::utils::config::{Heuristic, Mode};
 
 // Codes ANSI : couleurs et contrôle du terminal.
 const RESET: &str = "\x1B[0m";
@@ -217,18 +217,18 @@ fn moved_tile(path: &[Puzzle], i: usize) -> Option<(u16, &'static str)> {
 
 // Grille encadrée de l'état i, ligne par ligne : ┌───┬───┐ / │ 1 │ 2 │ / ...
 // `moved` : indice de la case de la pièce qui vient de bouger (en jaune), s'il y en a une.
-fn grid(state: &Puzzle, goal: &[u16], moved: Option<usize>, color: bool) -> Vec<String> {
+fn grid(state: &Puzzle, goal: &[u16], moved: Option<u16>, color: bool) -> Vec<String> {
     let n = state.size;
     let width = (n * n - 1).to_string().len() + 2; // chiffres + 1 espace de chaque côté
     let border = |left: &str, mid: &str, right: &str| {
-        format!("{}{}{}", left, vec!["─".repeat(width); n].join(mid), right)
+        format!("{}{}{}", left, vec!["─".repeat(width); n.into()].join(mid), right)
     };
 
     let mut lines = vec![border("┌", "┬", "┐")];
     for row in 0..n {
         let mut line = String::from("│");
         for col in 0..n {
-            let idx = row * n + col;
+            let idx = (row * n + col) as usize;
             let value = state.tiles[idx];
             // On aligne le texte AVANT d'ajouter la couleur.
             let text = if value == 0 { "·".to_string() } else { value.to_string() };
@@ -237,7 +237,7 @@ fn grid(state: &Puzzle, goal: &[u16], moved: Option<usize>, color: bool) -> Vec<
                 ""
             } else if value == 0 {
                 GRAY
-            } else if Some(idx) == moved {
+            } else if Some(idx) == moved.map(usize::from) {
                 YELLOW
             } else if value == goal[idx] {
                 GREEN

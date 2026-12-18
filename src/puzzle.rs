@@ -12,16 +12,17 @@ use std::fmt;
 
 #[derive(Debug, Clone, PartialEq, Eq, Hash)]
 pub struct Puzzle {
-    pub size: usize,
+    pub size: u8,
     pub tiles: Vec<u16>,
-    pub blank: usize,
+    pub blank: u16,
 }
 
 
 impl fmt::Display for Puzzle {
     fn fmt(&self, f: &mut fmt::Formatter) -> fmt::Result {
         let width = (self.size * self.size - 1).to_string().len();
-        for row in self.tiles.chunks(self.size) {
+        writeln!(f, "{}", self.size)?;
+        for row in self.tiles.chunks(self.size.into()) {
             let cells: Vec<String> = row.iter().map(|v| format!("{:>width$}", v)).collect();
             writeln!(f, "{}", cells.join(" "))?;
         }
@@ -33,7 +34,7 @@ impl Puzzle {
     // Renvoie toutes les grilles atteignables en un seul coup (2 à 4).
     // Un coup = échanger le 0 avec une case voisine (haut, bas, gauche, droite).
     pub fn neighbors(&self) -> Vec<Puzzle> {
-        let n = self.size;
+        let n = self.size as u16;
         let row = self.blank / n;
         let col = self.blank % n;
         let mut result = Vec::with_capacity(4);
@@ -55,7 +56,7 @@ impl Puzzle {
 
         for target in targets {
             let mut next = self.clone();
-            next.tiles.swap(self.blank, target);
+            next.tiles.swap(self.blank.into(), target.into());
             next.blank = target;
             result.push(next);
         }

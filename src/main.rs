@@ -1,4 +1,4 @@
-mod types;
+mod utils;
 mod parse;
 mod map;
 mod puzzle;
@@ -8,7 +8,7 @@ mod solver;
 mod display;
 
 use std::env;
-use types::config::InputSource;
+use utils::config::InputSource;
 use parse::args::parse_args;
 use map::{generate_map, read_map};
 use parse::map::parse_map;
@@ -61,13 +61,14 @@ fn main() {
     };
 
     // 3. On construit le but (spirale) et on vérifie qu'il est atteignable.
-    let goal_tiles = match goal(puzzle.size as u16) {
+    let goal_tiles = match goal(puzzle.size) {
         Ok(tiles) => tiles,
         Err(msg) => {
             eprintln!("{}", msg);
             std::process::exit(1);
         }
     };
+    
     println!("Grille de départ :");
     println!("{}", puzzle);
 

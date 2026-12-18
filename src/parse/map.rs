@@ -13,8 +13,7 @@
 // `Err(e)` à son appelant. C'est le même style que `parse_args`.
 
 use crate::puzzle::Puzzle;
-
-const MAX_SIZE: usize = 256;
+use crate::utils::consts::{MIN_MAP_SIZE, MAX_MAP_SIZE};
 
 pub fn parse_map(content: &str) -> Result<Puzzle, String> {
     let mut lines = useful_lines(content);
@@ -23,15 +22,15 @@ pub fn parse_map(content: &str) -> Result<Puzzle, String> {
     let (line_no, first) = lines
         .next()
         .ok_or("Map invalide : fichier vide (aucune ligne utile)")?;
-    let size = parse_size(line_no, first)?;
+    let size = parse_size(line_no.try_into().unwrap(), first)?;
 
     // 3. Les N lignes suivantes sont les rangées de la grille.
-    let mut tiles: Vec<u16> = Vec::with_capacity(size * size);
+    let mut tiles: Vec<u16> = Vec::with_capacity((size * size).into());
     for row in 0..size {
         let (line_no, line) = lines.next().ok_or(format!(
             "Map invalide : {size} lignes attendues pour la grille, seulement {row} trouvée(s)"
         ))?;
-        let numbers = parse_row(line_no, line, size)?;
+        let numbers = parse_row(line_no.try_into().unwrap(), line, size)?;
         tiles.extend(numbers); // on ajoute la rangée à la fin du Vec à plat
     }
 
@@ -51,7 +50,7 @@ pub fn parse_map(content: &str) -> Result<Puzzle, String> {
         .position(|&v| v == 0)
         .ok_or("Map invalide : aucune case vide (0) trouvée")?;
 
-    Ok(Puzzle { size, tiles, blank })
+    Ok(Puzzle { size, tiles, blank: blank.try_into().unwrap() })
 }
 
 fn useful_lines(content: &str) -> impl Iterator<Item = (usize, &str)> + '_ {
@@ -73,7 +72,7 @@ fn only_digits(word: &str) -> bool {
     !word.is_empty() && word.bytes().all(|b| b.is_ascii_digit())
 }
 
-fn parse_size(line_no: usize, line: &str) -> Result<usize, String> {
+fn parse_size(line_no: u8, line: &str) -> Result<u8, String> {
     let words: Vec<&str> = line.split_whitespace().collect();
     if words.len() != 1 {
         return Err(format!(
@@ -86,28 +85,28 @@ fn parse_size(line_no: usize, line: &str) -> Result<usize, String> {
             words[0]
         ));
     }
-    let size: usize = words[0].parse().map_err(|_| {
+    let size: usize = words[0].parse::<usize>().map_err(|_| {
         format!(
             "Map invalide (ligne {line_no}) : taille '{}' invalide (entier attendu)",
             words[0]
         )
     })?;
-    if size < 3 {
+    if size < MIN_MAP_SIZE {
         return Err(format!(
-            "Map invalide (ligne {line_no}) : taille {size} trop petite (minimum 3)"
+            "Map invalide (ligne {line_no}) : taille {size} trop petite (minimum {MIN_MAP_SIZE})"
         ));
     }
-    if size > MAX_SIZE {
+    if size > MAX_MAP_SIZE {
         return Err(format!(
-            "Map invalide (ligne {line_no}) : taille {size} trop grande (maximum {MAX_SIZE})"
+            "Map invalide (ligne {line_no}) : taille {size} trop grande (maximum {MAX_MAP_SIZE})"
         ));
     }
-    Ok(size)
+    Ok(size as u8)
 }
 
-fn parse_row(line_no: usize, line: &str, size: usize) -> Result<Vec<u16>, String> {
+fn parse_row(line_no: u8, line: &str, size: u8) -> Result<Vec<u16>, String> {
     let words: Vec<&str> = line.split_whitespace().collect();
-    if words.len() != size {
+    if words.len() != size.into() {
         return Err(format!(
             "Map invalide (ligne {line_no}) : {size} nombres attendus, {} trouvé(s)",
             words.len()
@@ -115,29 +114,29 @@ fn parse_row(line_no: usize, line: &str, size: usize) -> Result<Vec<u16>, String
     }
 
     let max = size * size - 1;
-    let mut row = Vec::with_capacity(size);
+    let mut row = Vec::with_capacity(size.into());
     for word in words {
         if !only_digits(word) {
             return Err(format!(
                 "Map invalide (ligne {line_no}) : '{word}' invalide (uniquement des chiffres attendus)"
             ));
         }
-        let value: usize = word.parse().map_err(|_| {
+        let value: u16 = word.parse::<u16>().map_err(|_| {
             format!("Map invalide (ligne {line_no}) : '{word}' n'est pas un entier positif")
         })?;
-        if value > max {
+        if value > max.into() {
             return Err(format!(
                 "Map invalide (ligne {line_no}) : valeur {value} hors limites (doit être entre 0 et {max})"
             ));
         }
-        row.push(value as u16);
+        row.push(value);
     }
     Ok(row)
 }
 
-fn check_tiles(tiles: &[u16], size: usize) -> Result<(), String> {
+fn check_tiles(tiles: &[u16], size: u8) -> Result<(), String> {
     // seen[v] passe à true quand on rencontre la valeur v.
-    let mut seen = vec![false; size * size];
+    let mut seen = vec![false; (size * size).into()];
     for &value in tiles {
         let v = value as usize;
         if seen[v] {

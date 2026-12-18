@@ -4,7 +4,7 @@ use std::cmp::Reverse;
 use std::collections::{BinaryHeap, HashMap};
 
 use crate::puzzle::Puzzle;
-use crate::types::config::{Heuristic, Mode};
+use crate::utils::config::{Heuristic, Mode};
 use heuristic::{evaluate, goal_positions};
 
 // Un état rencontré pendant la recherche.

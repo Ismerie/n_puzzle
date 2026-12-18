@@ -17,8 +17,5 @@ __pycache__/
 *.swo
 *~
 
-*.map
-*.txt
-
 # Maps de test : on les suit toutes (y compris maps/error/wrong_extension.txt)
 !maps/**

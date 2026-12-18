@@ -1,4 +1,5 @@
-use crate::types::config::{InputSource, Mode, Heuristic, Config};
+use crate::utils::config::{InputSource, Mode, Heuristic, Config};
+use crate::utils::consts::{MIN_MAP_SIZE, MAX_MAP_SIZE};
 
 pub fn parse_args(args: Vec<String>) -> Result<Config, String> {
     // Option --step (à n'importe quelle place) : on la retire avant le reste.
@@ -26,9 +27,9 @@ pub fn parse_args(args: Vec<String>) -> Result<Config, String> {
     }
 
     let source = if let Ok(size) = args[1].parse::<usize>() {
-        if size < 3 || size > 255 {
+        if size < MIN_MAP_SIZE || size > MAX_MAP_SIZE {
             return Err(format!(
-                "Taille de grille invalide : {} (attendu un entier >= 3 et <= 255)",
+                "Taille de grille invalide : {} (attendu un entier >= {MIN_MAP_SIZE} et <= {MAX_MAP_SIZE})",
                 size
             ));
         }

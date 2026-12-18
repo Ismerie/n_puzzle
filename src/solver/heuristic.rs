@@ -1,5 +1,5 @@
 use crate::puzzle::Puzzle;
-use crate::types::config::Heuristic;
+use crate::utils::config::Heuristic;
 
 // goal_pos[tuile] = indice où la tuile doit se trouver dans le but.
 pub fn goal_positions(goal: &[u16]) -> Vec<usize> {
@@ -12,7 +12,7 @@ pub fn goal_positions(goal: &[u16]) -> Vec<usize> {
 
 // Somme, pour chaque tuile, des lignes + colonnes qui la séparent de sa place.
 pub fn manhattan(puzzle: &Puzzle, goal_pos: &[usize]) -> u32 {
-    let n = puzzle.size;
+    let n = puzzle.size as usize;
     let mut total = 0;
     for (idx, &tile) in puzzle.tiles.iter().enumerate() {
         if tile == 0 {
@@ -29,7 +29,7 @@ pub fn manhattan(puzzle: &Puzzle, goal_pos: &[usize]) -> u32 {
 // Somme des distances "à vol d'oiseau" (Pythagore).
 // Arrondie vers le bas à la fin : reste admissible et donne un entier comme les autres.
 pub fn euclidean(puzzle: &Puzzle, goal_pos: &[usize]) -> u32 {
-    let n = puzzle.size;
+    let n = puzzle.size as usize;
     let mut total = 0.0_f64;
     for (idx, &tile) in puzzle.tiles.iter().enumerate() {
         if tile == 0 {

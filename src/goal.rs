@@ -1,11 +1,4 @@
-pub fn goal(size: u16) -> Result<Vec<u16>, String> {
-    if size < 3 || size > 255 {
-        return Err(format!(
-            "Taille de grille invalide : {} (attendu un entier >= 3 et <= 255)",
-            size
-        ));
-    }
-
+pub fn goal(size: u8) -> Result<Vec<u16>, String> {
     let size_idx = size as usize;
     let total = size_idx * size_idx;
     let mut grid = vec![0_u16; total];

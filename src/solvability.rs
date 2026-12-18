@@ -20,13 +20,13 @@ fn count_inversions(tiles: &[u16]) -> usize {
 
 // Taille impaire : les inversions suffisent.
 // Taille paire : on ajoute la ligne du vide (un coup vertical change les deux).
-fn parity_value(tiles: &[u16], size: usize) -> usize {
+fn parity_value(tiles: &[u16], size: u8) -> usize {
     let inversions = count_inversions(tiles);
     if size % 2 == 1 {
         inversions
     } else {
         let blank = tiles.iter().position(|&v| v == 0).unwrap();
-        inversions + blank / size
+        inversions + blank / (size as usize)
     }
 }
 
