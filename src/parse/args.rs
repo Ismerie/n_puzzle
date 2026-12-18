@@ -1,6 +1,10 @@
 use crate::types::config::{InputSource, Mode, Heuristic, Config};
 
 pub fn parse_args(args: Vec<String>) -> Result<Config, String> {
+    // Option --step (à n'importe quelle place) : on la retire avant le reste.
+    let step = args.iter().any(|a| a == "--step");
+    let args: Vec<String> = args.into_iter().filter(|a| a != "--step").collect();
+
     if args.len() != 3 && args.len() != 4 {
         let modes = format!(
             "{}|{}|{}",
@@ -16,7 +20,7 @@ pub fn parse_args(args: Vec<String>) -> Result<Config, String> {
         );
     
         return Err(format!(
-            "Usage: {} <taille_ou_fichier.map> <{}> <{}>",
+            "Usage: {} <taille_ou_fichier.map> <{}> <{}> [--step]",
             args[0], modes, heuristics
         ));
     }
@@ -95,5 +99,6 @@ pub fn parse_args(args: Vec<String>) -> Result<Config, String> {
         source,
         mode,
         heuristic,
+        step,
     })
 }

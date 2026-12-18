@@ -33,7 +33,7 @@ cargo test   # lance les tests unitaires
 ## Usage
 
 ```sh
-./n-puzzle <taille|fichier.map> <mode> [heuristique]
+./n-puzzle <taille|fichier.map> <mode> [heuristique] [--step]
 ```
 
 | Argument | Valeurs possibles | Détail |
@@ -41,6 +41,9 @@ cargo test   # lance les tests unitaires
 | `taille` ou `fichier.map` | un entier entre 3 et 255, ou un chemin finissant par `.map` | un entier génère une grille aléatoire avec `npuzzle-gen.py` (nécessite `python3`, lancé depuis la racine du projet) |
 | `mode` | `astar`, `uniformcost`, `greedysearches` | algorithme de recherche |
 | `heuristique` | `manhattan`, `euclidean`, `tiles` | obligatoire avec `astar` et `greedysearches`, interdite avec `uniformcost` |
+| `--step` | (option, à n'importe quelle place) | mode **pas à pas** : à chaque état sorti de la file, affiche sa grille avec `f`, `g`, `h`, ses voisins côte à côte (leur `f` et ce qu'on en fait : ajouté, ignoré, mis à jour) et les plus petits `f` de la file ; `Entrée` passe à l'étape suivante, `q` + `Entrée` finit la recherche normalement. À utiliser sur un petit 3×3 |
+
+La séquence des états est affichée en grilles encadrées côte à côte (autant que la largeur du terminal le permet), avec au-dessus de chaque grille le numéro de l'état et la pièce déplacée (`État 3 · 5 →`). Les couleurs (jaune : pièce déplacée, vert : bien placée, gris : vide) ne s'affichent que dans un terminal, pas quand la sortie est redirigée vers un fichier.
 
 Exemples :
 
@@ -48,6 +51,7 @@ Exemples :
 ./n-puzzle maps/valid/solvable_3x3.map astar manhattan
 ./n-puzzle 4 greedysearches tiles
 ./n-puzzle maps/valid/solvable_4x4.map uniformcost
+./n-puzzle maps/valid/solvable_3x3_easy.map astar manhattan --step
 ```
 
 En cas d'erreur (arguments, fichier, map invalide, taquin insoluble), un message est affiché
@@ -97,6 +101,7 @@ cargo build -q; for f in maps/valid/* maps/error/*; do echo "== $f"; ./n-puzzle 
 | `src/parse/map.rs` | parsing et validation du texte d'une map → `Puzzle` |
 | `src/puzzle.rs` | struct `Puzzle` (grille stockée à plat dans un `Vec<u16>`, position du vide) |
 | `src/goal.rs` | construction de l'état final en spirale |
+| `src/display.rs` | affichage de la solution : séquence des états en grilles encadrées côte à côte, et mode pas à pas de la recherche (`--step`) |
 | `src/solvability.rs` | test de solvabilité (parité des inversions, + ligne du vide si N est pair) |
 | `npuzzle-gen.py` | générateur de taquins fourni avec le sujet |
 

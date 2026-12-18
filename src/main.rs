@@ -5,6 +5,7 @@ mod puzzle;
 mod goal;
 mod solvability;
 mod solver;
+mod display;
 
 use std::env;
 use types::config::InputSource;
@@ -13,7 +14,8 @@ use map::{generate_map, read_map};
 use parse::map::parse_map;
 use goal::goal;
 use solvability::is_solvable;
-use solver::solve;
+use solver::{solve, Step};
+use display::{print_sequence, Stepper};
 
 fn main() {
     let args: Vec<String> = env::args().collect();
@@ -66,45 +68,37 @@ fn main() {
             std::process::exit(1);
         }
     };
-    if !is_solvable(&puzzle, &goal_tiles) {
-        eprintln!("Ce taquin est insoluble : impossible d'atteindre l'état final en spirale.");
-        std::process::exit(1);
-    }
-    println!("Ce taquin est soluble.");
-
+    println!("Grille de départ :");
     println!("{}", puzzle);
-    println!("{:?}", puzzle);
-    println!("{}", map_text);
+
+    // Insoluble n'est pas une erreur : on prévient et on sort proprement.
+    if !is_solvable(&puzzle, &goal_tiles) {
+        println!("Ce taquin est insoluble : impossible d'atteindre l'état final en spirale.");
+        return;
+    }
+    println!("Ce taquin est soluble.\n");
 
     // 4. On cherche la solution (A*, greedy ou uniform-cost selon le mode).
-    match solve(&puzzle, &goal_tiles, &config.mode, config.heuristic.as_ref()) {
-        Some(solution) => {
-            println!("Nombre de coups : {}", solution.moves);
-            println!("Complexité en temps : {}", solution.time_complexity);
-            println!("Complexité en taille : {}", solution.size_complexity);
-            println!("Séquence des états :");
-            for state in &solution.path {
-                println!("{}", state);
-            }
-        }
+    //    Avec --step, on montre chaque étape de la recherche.
+    let result = if config.step {
+        let mut stepper = Stepper::new(&goal_tiles, &config.mode, config.heuristic.as_ref());
+        let mut on_step = |step: &Step| stepper.show(step);
+        solve(&puzzle, &goal_tiles, &config.mode, config.heuristic.as_ref(), Some(&mut on_step))
+    } else {
+        solve(&puzzle, &goal_tiles, &config.mode, config.heuristic.as_ref(), None)
+    };
+    let solution = match result {
+        Some(solution) => solution,
         None => {
             eprintln!("Aucune solution trouvée.");
             std::process::exit(1);
         }
-    }
+    };
 
-    for size in 3..6 {
-        match goal(size) {
-            Ok(grid) => {
-                let n = size as usize;
-                for row in 0..n {
-                    for col in 0..n {
-                        print!("{:3} ", grid[row * n + col]);
-                    }
-                    println!();
-                }
-            }
-            Err(e) => eprintln!("Erreur : {}", e),
-        }
-    }
+    println!("Complexité en temps : {}", solution.time_complexity);
+    println!("Complexité en taille : {}", solution.size_complexity);
+    println!("Nombre de coups : {}", solution.moves);
+
+    println!("\nSéquence des états :");
+    print_sequence(&solution.path, &goal_tiles);
 }

@@ -31,4 +31,5 @@ pub struct Config {
     pub source: InputSource,
     pub mode: Mode,
     pub heuristic: Option<Heuristic>,
+    pub step: bool,
 }
