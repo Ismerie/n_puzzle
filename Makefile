@@ -9,6 +9,7 @@ all: $(NAME)
 
 $(NAME): $(SRCS)
 	cargo build --release
+	rm -f $(NAME)
 	cp $(CARGO_BIN) $(NAME)
 
 clean:
