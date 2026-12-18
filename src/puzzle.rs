@@ -21,7 +21,6 @@ pub struct Puzzle {
 impl fmt::Display for Puzzle {
     fn fmt(&self, f: &mut fmt::Formatter) -> fmt::Result {
         let width = (self.size * self.size - 1).to_string().len();
-        writeln!(f, "{}", self.size)?;
         for row in self.tiles.chunks(self.size) {
             let cells: Vec<String> = row.iter().map(|v| format!("{:>width$}", v)).collect();
             writeln!(f, "{}", cells.join(" "))?;
